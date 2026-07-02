@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ChatOps Bot for DevOps</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <nav class="top-nav" aria-label="Primary">
+        <a class="brand" href="/" aria-label="ChatOps home">
+          <span class="brand-mark" data-lucide="terminal-square"></span>
+          <span>
+            <strong>ChatOps Bot</strong>
+            <small>for DevOps</small>
+          </span>
+        </a>
+
+        <div class="docker-status" id="dockerStatus">
+          <span class="status-light"></span>
+          <span>Docker Status</span>
+          <strong id="dockerStatusText">Checking</strong>
+        </div>
+
+        <label class="global-search" for="globalSearch">
+          <span data-lucide="search"></span>
+          <input
+            id="globalSearch"
+            type="search"
+            placeholder="Search commands, containers, images"
+            autocomplete="off"
+          />
+        </label>
+
+        <div class="nav-actions">
+          <button class="icon-button" type="button" title="Settings" aria-label="Settings">
+            <span data-lucide="settings"></span>
+          </button>
+          <a
+            class="icon-button"
+            href="https://github.com/"
+            target="_blank"
+            rel="noreferrer"
+            title="GitHub"
+            aria-label="GitHub"
+          >
+            <span data-lucide="github"></span>
+          </a>
+        </div>
+      </nav>
+
+      <section class="metrics-strip" aria-label="Dashboard metrics">
+        <article class="metric-card" data-metric="running">
+          <span class="metric-icon" data-lucide="play-circle"></span>
+          <div>
+            <small>Running Containers</small>
+            <strong id="metricRunning">0</strong>
+          </div>
+          <canvas class="sparkline" id="runningSpark"></canvas>
+        </article>
+        <article class="metric-card" data-metric="stopped">
+          <span class="metric-icon" data-lucide="pause-circle"></span>
+          <div>
+            <small>Stopped Containers</small>
+            <strong id="metricStopped">0</strong>
+          </div>
+          <canvas class="sparkline" id="stoppedSpark"></canvas>
+        </article>
+        <article class="metric-card" data-metric="images">
+          <span class="metric-icon" data-lucide="layers"></span>
+          <div>
+            <small>Docker Images</small>
+            <strong id="metricImages">0</strong>
+          </div>
+          <canvas class="sparkline" id="imagesSpark"></canvas>
+        </article>
+        <article class="metric-card" data-metric="cpu">
+          <span class="metric-icon" data-lucide="cpu"></span>
+          <div>
+            <small>CPU Usage</small>
+            <strong id="metricCpu">0%</strong>
+          </div>
+          <canvas class="sparkline" id="cpuSpark"></canvas>
+        </article>
+        <article class="metric-card" data-metric="ram">
+          <span class="metric-icon" data-lucide="memory-stick"></span>
+          <div>
+            <small>RAM Usage</small>
+            <strong id="metricRam">0%</strong>
+          </div>
+          <canvas class="sparkline" id="ramSpark"></canvas>
+        </article>
+        <article class="metric-card" data-metric="disk">
+          <span class="metric-icon" data-lucide="hard-drive"></span>
+          <div>
+            <small>Disk Usage</small>
+            <strong id="metricDisk">0%</strong>
+          </div>
+          <canvas class="sparkline" id="diskSpark"></canvas>
+        </article>
+        <article class="metric-card" data-metric="version">
+          <span class="metric-icon" data-lucide="box"></span>
+          <div>
+            <small>Docker Version</small>
+            <strong id="metricVersion">--</strong>
+          </div>
+          <span class="status-indicator"></span>
+        </article>
+      </section>
+
+      <main class="dashboard-grid">
+        <aside class="quick-panel glass-card" aria-label="Quick actions">
+          <header class="panel-header">
+            <div>
+              <p class="eyebrow">Command Center</p>
+              <h1>DevOps Console</h1>
+            </div>
+            <span class="panel-icon" data-lucide="zap"></span>
+          </header>
+
+          <div class="command-list">
+            <button class="command-chip" type="button" data-command="/status">
+              <span data-lucide="activity"></span><strong>/status</strong><small>Engine summary</small>
+            </button>
+            <button class="command-chip" type="button" data-command="/deploy">
+              <span data-lucide="rocket"></span><strong>/deploy</strong><small>Launch nginx</small>
+            </button>
+            <button class="command-chip" type="button" data-command="/list">
+              <span data-lucide="list-tree"></span><strong>/list</strong><small>Running containers</small>
+            </button>
+            <button class="command-chip" type="button" data-command="/logs">
+              <span data-lucide="scroll-text"></span><strong>/logs</strong><small>Latest logs</small>
+            </button>
+            <button class="command-chip" type="button" data-command="/restart">
+              <span data-lucide="refresh-cw"></span><strong>/restart</strong><small>Restart latest</small>
+            </button>
+            <button class="command-chip" type="button" data-command="/cleanup">
+              <span data-lucide="trash-2"></span><strong>/cleanup</strong><small>Remove stack</small>
+            </button>
+            <button class="command-chip" type="button" data-command="/inspect">
+              <span data-lucide="scan-search"></span><strong>/inspect</strong><small>Container metadata</small>
+            </button>
+            <button class="command-chip" type="button" data-command="/images">
+              <span data-lucide="package-search"></span><strong>/images</strong><small>Image inventory</small>
+            </button>
+            <button class="command-chip" type="button" data-command="/stats">
+              <span data-lucide="line-chart"></span><strong>/stats</strong><small>Live metrics</small>
+            </button>
+          </div>
+
+          <section class="containers-panel">
+            <header class="compact-header">
+              <div>
+                <p class="eyebrow">Live Inventory</p>
+                <h2>Containers</h2>
+              </div>
+              <button id="refreshContainers" class="icon-button soft" type="button" title="Refresh containers">
+                <span data-lucide="rotate-cw"></span>
+              </button>
+            </header>
+
+            <div class="summary-grid">
+              <article><small>Total</small><strong id="summaryTotal">0</strong></article>
+              <article><small>Running</small><strong id="summaryRunning">0</strong></article>
+              <article><small>Stopped</small><strong id="summaryStopped">0</strong></article>
+            </div>
+
+            <label class="search-field" for="containerSearch">
+              <span data-lucide="search"></span>
+              <input id="containerSearch" type="text" placeholder="Filter containers" />
+            </label>
+            <p id="containersMeta" class="meta-copy">Auto-refreshing every 5 seconds</p>
+            <div id="containersList" class="container-list"></div>
+          </section>
+        </aside>
+
+        <section class="chat-panel glass-card">
+          <header class="panel-header chat-top">
+            <div>
+              <p class="eyebrow">Live Bot Console</p>
+              <h2 id="currentViewLabel">Operations Channel</h2>
+            </div>
+            <div class="view-actions">
+              <button id="toggleDashboard" class="pill-button" type="button">
+                <span data-lucide="layout-dashboard"></span>
+                <span>Dashboard</span>
+              </button>
+              <button id="toggleView" class="pill-button secondary" type="button">
+                <span data-lucide="layers"></span>
+                <span>Images</span>
+              </button>
+            </div>
+          </header>
+
+          <div id="dashboardView" class="dashboard-view view-hidden">
+            <section class="dashboard-section">
+              <header class="compact-header">
+                <div>
+                  <p class="eyebrow">System Health</p>
+                  <h3>Live Docker Dashboard</h3>
+                </div>
+                <button id="refreshHealth" class="pill-button secondary" type="button">
+                  <span data-lucide="refresh-cw"></span>
+                  <span>Refresh</span>
+                </button>
+              </header>
+              <div id="healthGrid" class="health-grid"></div>
+            </section>
+
+            <section class="dashboard-section">
+              <header class="compact-header">
+                <div>
+                  <p class="eyebrow">Charts</p>
+                  <h3>Performance Trends</h3>
+                </div>
+                <div id="statsSummary" class="stats-summary"></div>
+              </header>
+              <div class="chart-grid">
+                <article class="chart-card"><canvas id="statsChart"></canvas></article>
+                <article class="chart-card"><canvas id="ramChart"></canvas></article>
+                <article class="chart-card"><canvas id="containerChart"></canvas></article>
+                <article class="chart-card"><canvas id="deployChart"></canvas></article>
+              </div>
+            </section>
+
+            <section class="dashboard-section">
+              <header class="compact-header">
+                <div>
+                  <p class="eyebrow">Logs</p>
+                  <h3>Container Viewer</h3>
+                </div>
+                <button id="refreshLogs" class="pill-button secondary" type="button">
+                  <span data-lucide="scroll-text"></span>
+                  <span>Load Logs</span>
+                </button>
+              </header>
+              <pre id="logsViewer" class="logs-viewer">No logs loaded yet.</pre>
+            </section>
+          </div>
+
+          <div id="imagesView" class="images-view view-hidden">
+            <section class="dashboard-section">
+              <header class="compact-header">
+                <div>
+                  <p class="eyebrow">Registry</p>
+                  <h3>Docker Image Inventory</h3>
+                </div>
+              </header>
+              <div id="imagesList" class="images-grid"></div>
+            </section>
+          </div>
+
+          <div id="chatMessages" class="chat-messages">
+            <article class="message bot">
+              <div class="avatar" data-lucide="bot"></div>
+              <div class="bubble">
+                <p>
+                  Hello. Try <code>/status</code>, <code>/deploy</code>,
+                  <code>/list</code>, or <code>/cleanup</code>.
+                </p>
+                <span class="timestamp" id="welcomeTime"></span>
+              </div>
+            </article>
+          </div>
+
+          <div class="suggestions-bar">
+            <button class="suggestion" type="button" data-command="/status">/status</button>
+            <button class="suggestion" type="button" data-command="/deploy">/deploy</button>
+            <button class="suggestion" type="button" data-command="/list">/list</button>
+            <button class="suggestion" type="button" data-command="/logs">/logs</button>
+            <button class="suggestion" type="button" data-command="/restart">/restart</button>
+            <button class="suggestion" type="button" data-command="/cleanup">/cleanup</button>
+            <button class="suggestion" type="button" data-command="/inspect">/inspect</button>
+            <button class="suggestion" type="button" data-command="/images">/images</button>
+            <button class="suggestion" type="button" data-command="/stats">/stats</button>
+          </div>
+
+          <form id="chatForm" class="chat-form">
+            <label class="sr-only" for="messageInput">Enter command</label>
+            <span class="input-icon" data-lucide="terminal"></span>
+            <input
+              id="messageInput"
+              type="text"
+              placeholder="Type a command like /status"
+              autocomplete="off"
+              required
+            />
+            <button type="submit">
+              <span data-lucide="send-horizontal"></span>
+              <span>Send</span>
+            </button>
+          </form>
+        </section>
+
+        <aside class="live-panel glass-card" aria-label="Live dashboard">
+          <header class="panel-header">
+            <div>
+              <p class="eyebrow">Live Dashboard</p>
+              <h2>System Health</h2>
+            </div>
+            <span class="panel-icon" data-lucide="radar"></span>
+          </header>
+
+          <div class="side-metrics">
+            <article>
+              <span data-lucide="play"></span>
+              <small>Running Containers</small>
+              <strong id="sideRunning">0</strong>
+            </article>
+            <article>
+              <span data-lucide="layers"></span>
+              <small>Docker Images</small>
+              <strong id="sideImages">0</strong>
+            </article>
+            <article>
+              <span data-lucide="cpu"></span>
+              <small>CPU Usage</small>
+              <strong id="sideCpu">0%</strong>
+            </article>
+            <article>
+              <span data-lucide="memory-stick"></span>
+              <small>RAM Usage</small>
+              <strong id="sideRam">0%</strong>
+            </article>
+            <article>
+              <span data-lucide="box"></span>
+              <small>Docker Version</small>
+              <strong id="sideVersion">--</strong>
+            </article>
+            <article>
+              <span data-lucide="shield-check"></span>
+              <small>System Health</small>
+              <strong id="sideHealth">Checking</strong>
+            </article>
+          </div>
+
+          <section class="activity-panel">
+            <header class="compact-header">
+              <div>
+                <p class="eyebrow">Recent Activity</p>
+                <h3>Docker Events</h3>
+              </div>
+            </header>
+            <div id="eventFeed" class="event-feed">
+              <article class="empty-state compact">
+                <span data-lucide="bell"></span>
+                <p>Waiting for Docker activity.</p>
+              </article>
+            </div>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="/script.js"></script>
+  </body>
+</html>
